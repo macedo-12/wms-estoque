@@ -1,0 +1,45 @@
+WMS ESTOQUE NO AZURE (VM PRIVADA, ACESSO SO PELA VPN) - GUIA PARA A TI
+=====================================================================
+O sistema usa apenas Python 3 e SQLite (um arquivo). Nao ha banco externo nem pacotes extras.
+
+1) CRIAR A VM
+   - Ubuntu Server 22.04 ou 24.04 LTS, tamanho pequeno (ex.: B1ms/B2s).
+   - SEM IP publico, na VNet ja ligada a VPN da empresa. Reservar o IP privado (estatico).
+   - NSG: permitir entrada TCP 443 (e 22 para administracao) SOMENTE dos enderecos da empresa/VPN.
+
+2) COPIAR O PROJETO PARA A VM (scp, Azure Bastion ou ferramenta da TI) e extrair:
+       sudo apt-get install -y unzip && unzip wms-rede-privada.zip -d /tmp
+
+3) INSTALAR (cria servico, inicia no boot e agenda backup diario)
+   Com HTTPS (recomendado) e nome interno no DNS:
+       cd /tmp/wms && sudo bash azure/install.sh https wms.suaempresa.com
+   Sem HTTPS (so dentro da VPN, porta 8080):
+       cd /tmp/wms && sudo bash azure/install.sh http
+   Ao final aparece o usuario "admin" e a senha inicial. ANOTAR e trocar na aba Usuarios.
+   (Rever depois: sudo journalctl -u wms | grep -A1 "Usuario inicial")
+
+4) DNS E CERTIFICADO
+   - Criar o registro DNS interno wms.suaempresa.com apontando para o IP privado da VM.
+   - Padrao: "tls internal" do Caddy (navegadores avisam ate a CA raiz do Caddy ser distribuida).
+     Preferivel certificado da CA da empresa: editar /etc/caddy/Caddyfile (ver azure/Caddyfile.example)
+     e rodar: sudo systemctl restart caddy
+
+5) BACKUP (obrigatorio)
+   - Dados em /var/lib/wms/wms.db. Copia consistente diaria as 18:15 em /var/lib/wms/backups (30 mais recentes).
+   - Ativar tambem Azure Backup (ou snapshot de disco) da VM, para a copia sair da propria maquina.
+
+6) OPERACAO
+   - Status: sudo systemctl status wms     Logs: sudo journalctl -u wms -f     Reiniciar: sudo systemctl restart wms
+   - Atualizar versao: extrair o novo zip e repetir o passo 3 (o banco wms.db NAO e apagado).
+   - Auditoria de logins e acoes: tabela "audit" do banco.
+
+7) SHAREPOINT
+   - "Link rapido" ou "Botao" com https://wms.suaempresa.com, abrindo em NOVA GUIA.
+   - Nao usar a web part "Incorporar": o sistema bloqueia exibicao dentro de outra pagina (seguranca).
+   - Escrever na pagina: "Requer conexao VPN".
+
+OBSERVACOES
+   - SQLite = uma unica VM (nao escalar para varias instancias). Nao expor a VM a internet.
+   - Manter o Ubuntu atualizado (sudo apt-get update && sudo apt-get upgrade).
+   - NAO testado no Azure pelo autor: na 1a instalacao abrir o link, entrar como admin, registrar um
+     movimento de teste e baixar o CSV.

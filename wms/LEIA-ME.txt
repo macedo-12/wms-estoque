@@ -1,0 +1,31 @@
+WMS ESTOQUE – REDE PRIVADA (Longping High-Tech)
+
+REQUISITO: Python 3.9 ou superior no computador que será o servidor (nada mais para instalar).
+
+COMO INICIAR
+  Windows:  python server.py        Linux/Mac: python3 server.py
+  Na 1ª execução aparece o usuário "admin" e uma senha gerada. Anote e troque na aba Usuários.
+  (Opcional: defina a senha inicial antes com a variável WMS_ADMIN_PASSWORD.)
+
+ACESSO PELOS OUTROS COMPUTADORES
+  Abra no navegador:  http://IP-DO-SERVIDOR:8080   (ex.: http://192.168.0.10:8080)
+  Libere a porta 8080 no firewall do servidor. Porta/endereço: WMS_PORT e WMS_HOST.
+
+PERFIS
+  Administrador: cadastra híbrido/contrato/peneira/motivo, cria usuários, exporta CSV e baixa backup.
+  Operador: registra movimentos, consulta estoque e histórico.
+
+ONDE FICAM OS DADOS
+  No arquivo wms.db (SQLite), na pasta do servidor. Faça cópia dele todo dia (ou use "Baixar backup do banco").
+  Movimentos e auditoria não podem ser alterados nem apagados pelo sistema (erro se corrige com ajuste de inventário).
+
+SEGURANÇA
+  Senhas com hash (scrypt), sessão de 12 h, bloqueio de 5 min após 5 senhas erradas, registro de login/ações.
+  O tráfego é HTTP simples: use apenas na rede interna. Para criptografar, coloque um proxy HTTPS (nginx/Caddy) na frente.
+  Quem tem acesso ao arquivo wms.db no servidor pode alterá-lo: restrinja o acesso ao computador servidor.
+
+ATALHOS (Windows)
+  iniciar-wms.bat                     inicia o servidor com 2 cliques (mostra o endereco para os outros PCs)
+  instalar-inicio-automatico.bat      inicia o WMS ao entrar no Windows e faz backup diario as 18:00
+  fazer-backup.bat                    backup na hora (pasta backups, guarda os 30 mais recentes)
+  remover-inicio-automatico.bat       desfaz a configuracao automatica

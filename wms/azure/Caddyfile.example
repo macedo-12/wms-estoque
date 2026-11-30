@@ -1,0 +1,8 @@
+# Proxy HTTPS na frente do WMS. Troque o nome pelo DNS interno da empresa.
+wms.suaempresa.com {
+	# Opcao A (padrao): certificado interno do Caddy. Os navegadores avisam ate a TI distribuir a CA raiz do Caddy.
+	tls internal
+	# Opcao B (preferivel): certificado emitido pela CA da empresa. Comente a linha acima e use:
+	# tls /etc/ssl/wms/wms.crt /etc/ssl/wms/wms.key
+	reverse_proxy 127.0.0.1:8080
+}
