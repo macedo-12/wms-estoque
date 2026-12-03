@@ -4,198 +4,166 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WMS Estoque</title>
-<style>
-:root{--bg:#eef2ef;--card:#fff;--ink:#17261f;--mut:#5d6b64;--line:#d7dfda;--soft:#f4f7f5;--brand:#0f6b3a;--brand2:#0b5530;--acc:#f28c00;--accink:#1d1300;--in:#17785a;--out:#b3342c;--adj:#b36b00;--side:#0d3b25;--sideink:#d8eadf;--sh:0 1px 2px rgba(15,60,35,.08),0 4px 14px rgba(15,60,35,.06);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1511;--card:#14201a;--ink:#e6efe9;--mut:#9db0a5;--line:#27382f;--soft:#1a2a22;--brand:#2fae6b;--brand2:#27965b;--acc:#f5a025;--in:#4cc79b;--out:#ff8a80;--adj:#f5a025;--side:#091a12;--sh:none;color-scheme:dark}}
-html{font-size:clamp(15px,.35vw + 12.5px,20px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-main{width:100%;max-width:112rem;margin:0 auto;padding:1.1rem 1.4rem 2rem}
-h1{font-size:1.6rem;font-weight:800;margin:0;letter-spacing:-.01em}
-#app{display:grid;grid-template-columns:14.5rem minmax(0,1fr);grid-template-areas:"head head" "nav body";gap:1.1rem 1.4rem;align-items:start}
-header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--card);border:1px solid var(--line);border-bottom:.28rem solid var(--acc);border-radius:.8rem;padding:.7rem 1.1rem;box-shadow:var(--sh)}
-header p{margin:0;color:var(--mut);font-size:.9rem}
-.brand{display:flex;gap:1.1rem;align-items:center}.lg{background:#fff;border-radius:.5rem;padding:.2rem .6rem;display:flex;border:1px solid var(--line)}
-.logo{height:3.2rem;width:auto;display:block}.logo.big{height:5.5rem;margin:0 auto 1rem;background:#fff;padding:.4rem .8rem;border-radius:.6rem;border:1px solid var(--line)}
-.who{display:flex;gap:.8rem;align-items:center}.stat{font-size:.88rem;color:var(--mut);font-weight:600}
-.out{padding:.5rem 1rem;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:.5rem;font-weight:600;font-size:.9rem;font-family:inherit;cursor:pointer}.out:hover{border-color:var(--brand)}
-nav{grid-area:nav;display:flex;flex-direction:column;gap:.3rem;background:var(--side);border-radius:.8rem;padding:.7rem;position:sticky;top:1rem;box-shadow:var(--sh)}
-nav button{display:flex;align-items:center;gap:.7rem;background:none;border:0;border-radius:.5rem;padding:.8rem .9rem;font-weight:600;font-size:1rem;font-family:inherit;color:var(--sideink);cursor:pointer;text-align:left;border-left:.28rem solid transparent}
-nav button::before{content:"•";width:1.2rem;text-align:center;font-size:1.15rem;opacity:.9}
-nav button[data-tab=mov]::before{content:"⇄"}nav button[data-tab=est]::before{content:"▦"}nav button[data-tab=his]::before{content:"☰"}nav button[data-tab=cad]::before{content:"✎"}nav button[data-tab=usr]::before{content:"☺"}
-nav button:hover{background:rgba(255,255,255,.08)}
-nav button[aria-selected=true]{background:rgba(255,255,255,.14);color:#fff;border-left-color:var(--acc)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:.2rem solid var(--acc);outline-offset:.1rem}
-section{display:none;grid-area:body;min-width:0}section.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem;box-shadow:var(--sh)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem 1.1rem}
-label{display:block;font-weight:600;font-size:.85rem;color:var(--mut);margin-bottom:.3rem;letter-spacing:.01em}
-input,select{width:100%;padding:.6rem .75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink);font-weight:400;font-size:1rem;font-family:inherit;min-height:2.7rem}
-input:focus,select:focus{border-color:var(--brand)}
-.pick{display:grid;grid-template-columns:6rem repeat(4,1fr);gap:.5rem;margin-bottom:1.3rem;align-items:stretch}
-.pick span{align-self:center;font-weight:800;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
-.pick button{padding:.7rem .3rem;border:2px solid var(--line);background:var(--soft);color:var(--ink);border-radius:.55rem;font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer;min-height:3rem}
-.pick button:hover{border-color:var(--brand)}
-.pick button[aria-pressed=true]{color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.pick .e[aria-pressed=true]{background:var(--in)}.pick .b[aria-pressed=true]{background:var(--out)}.pick .a[aria-pressed=true]{background:var(--acc);color:var(--accink)}
-.pick .wide{grid-column:span 2}
-@media (max-width:640px){.pick{grid-template-columns:1fr 1fr}.pick span{grid-column:1/-1}.pick .wide{grid-column:span 1}}
-.row{display:flex;gap:.5rem}.row>*:first-child{flex:1}.row select{width:5.5rem;flex:none}
-.go{margin-top:1.3rem;padding:.8rem 2rem;background:var(--brand);color:#fff;border:0;border-radius:.55rem;font-weight:700;font-size:1.05rem;font-family:inherit;cursor:pointer;min-height:3rem}
-.go:hover{background:var(--brand2)}.go:disabled{opacity:.6;cursor:wait}
-.msg{margin:1rem 0 0;padding:.7rem .9rem;border-radius:.5rem;background:var(--soft);font-weight:600}.msg.err{color:var(--out);border:1px solid var(--out)}.msg.ok{color:var(--in);border:1px solid var(--in)}
-.warn{background:var(--soft);border-left:.3rem solid var(--acc);padding:.8rem 1rem;margin-bottom:1rem;border-radius:.4rem}.warn a{color:var(--ink);font-weight:800;cursor:pointer;text-decoration:underline}
-.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin-bottom:1.1rem}
-.tot div{background:var(--card);border:1px solid var(--line);border-top:.3rem solid var(--brand);border-radius:.7rem;padding:.9rem 1.1rem;box-shadow:var(--sh)}
-.tot div:nth-child(2){border-top-color:#2e9bd6}.tot div:nth-child(3){border-top-color:var(--acc)}.tot div:nth-child(4){border-top-color:#8a8f98}
-.tot b{display:block;font-size:1.65rem;font-weight:800;line-height:1.25}.tot small{color:var(--mut);font-size:.85rem}
-.bar{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}.bar input,.bar select{width:auto;flex:1;min-width:12rem}
-.tw{overflow:auto;max-height:calc(100vh - 17rem);background:var(--card);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--sh)}
-table{border-collapse:collapse;width:100%;min-width:48rem}
-th,td{padding:.65rem .7rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:var(--soft);position:sticky;top:0;z-index:1}
-tbody tr:nth-child(even){background:var(--soft)}tbody tr:hover{background:rgba(242,140,0,.1)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tg{display:inline-block;padding:.15rem .65rem;border-radius:99px;font-weight:600;font-size:.85rem;color:#fff}.tg.e{background:var(--in)}.tg.b{background:var(--out)}.tg.a{background:var(--acc);color:var(--accink)}
-.empty{padding:2rem;color:var(--mut);text-align:center}
-.cads{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}
-.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.9rem}
-.chip{display:inline-flex;align-items:center;gap:.25rem;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.2rem .3rem .2rem .75rem;font-weight:600;font-size:.9rem;color:var(--ink);font-family:inherit}
-.chip button{border:0;background:none;color:var(--out);font-size:1.25rem;line-height:1;cursor:pointer;padding:.1rem .45rem}
-.add{margin-top:.6rem}.add button{padding:0 1.1rem;border:0;border-radius:.5rem;background:var(--brand);color:#fff;font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer}
-#login{min-height:100vh;display:grid;place-items:center;padding:1rem;background:linear-gradient(135deg,var(--side),var(--brand))}
-#login .card{width:100%;max-width:25rem;padding:1.8rem}#login input{margin-bottom:1rem}#login h1{text-align:center;margin-bottom:1.1rem}
-a.go{display:inline-block;text-decoration:none;margin-top:0}[hidden]{display:none!important}
-body:not(.adm) .admonly,body:not(.adm) .add,body:not(.adm) .chip button{display:none}
-@media (max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "nav" "body"}nav{flex-direction:row;overflow-x:auto;position:static}nav button{white-space:nowrap;border-left:0;border-bottom:.25rem solid transparent}nav button[aria-selected=true]{border-bottom-color:var(--acc)}header{flex-wrap:wrap}.tw{max-height:none}}
-</style>
+<link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<div id="login" hidden><form id="lf" class="card"><img src="/logo.jpg" alt="Longping High-Tech" class="logo big"><h1>Entrar</h1><label for="lu">Usuário</label><input id="lu" autocomplete="username" required><label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" required><button class="go" type="submit">Entrar</button><p class="msg err" id="lm" hidden></p></form></div>
-<main id="app" hidden>
-<header><div class="brand"><span class="lg"><img src="/logo.jpg" alt="Longping High-Tech" class="logo"></span><div><h1>WMS Estoque</h1><p>Entradas, baixas e ajustes por lote.</p></div></div><div class="who"><span class="stat" id="st"></span><button id="lo" type="button" class="out">Sair</button></div></header>
-<nav role="tablist">
-<button role="tab" data-tab="mov" aria-selected="true">Movimentar</button>
-<button role="tab" data-tab="est" aria-selected="false">Estoque</button>
-<button role="tab" data-tab="his" aria-selected="false">Histórico</button>
-<button role="tab" data-tab="cad" aria-selected="false">Cadastros</button>
-<button role="tab" data-tab="usr" aria-selected="false" class="admonly">Usuários</button>
-</nav>
-
-<section id="mov" class="on">
-<div id="warn"></div>
-<form id="f" class="card" autocomplete="off">
-<div class="pick" id="pick"></div>
-<div class="grid">
-<div id="matw" hidden><label for="mat">Material do ajuste</label><select name="mat" id="mat"></select></div>
-<div><label for="lote">Lote</label><input name="lote" id="lote" list="lotes" required></div>
-<div><label for="hib">Híbrido</label><select name="hib" id="hib"></select></div>
-<div><label for="pen">Peneira</label><select name="pen" id="pen"></select></div>
-<div><label for="con">Contrato</label><select name="con" id="con"></select></div>
-<div><label for="emb">Embalagem</label><select name="emb" id="emb"><option>CONTAINER</option><option>BAG</option><option>PALETE</option><option>BBM</option></select></div>
-<div><label for="qtd">Quantidade</label><div class="row"><input name="qtd" id="qtd" type="number" step="0.01" min="0.01" inputmode="decimal" required><select name="un" id="un" aria-label="Unidade"><option>KG</option><option>SC</option></select></div></div>
-<div><label for="vol">Volumes</label><input name="vol" id="vol" type="number" step="1" min="1" inputmode="numeric" required></div>
-<div><label for="setor">Setor</label><input name="setor" id="setor" required></div>
-<div><label for="rua">Rua</label><input name="rua" id="rua" required></div>
-<div><label for="mot">Motivo do movimento</label><select name="mot" id="mot"></select></div>
+<div id="login" hidden>
+  <form id="lf" class="card">
+    <img src="/logo.jpg" alt="Longping High-Tech" class="logo big">
+    <h1>Entrar</h1>
+    <label for="lu">Usuário</label>
+    <input id="lu" autocomplete="username" required>
+    <label for="lp">Senha</label>
+    <input id="lp" type="password" autocomplete="current-password" required>
+    <button class="go" type="submit">Entrar</button>
+    <p class="msg err" id="lm" hidden></p>
+  </form>
 </div>
-<datalist id="lotes"></datalist>
-<button class="go" type="submit" id="go">Registrar movimento</button>
-<p class="msg" id="msg" role="status" hidden></p>
-</form>
-</section>
 
-<section id="est">
-<div class="tot" id="tot"></div>
-<div class="bar"><input id="q1" type="search" placeholder="Buscar lote, híbrido, contrato…" aria-label="Buscar no estoque"><select id="m1" aria-label="Material"></select></div>
-<div class="tw"><table><thead><tr><th>Material</th><th>Lote</th><th>Híbrido</th><th>Peneira</th><th>Contrato</th><th>Embalagem</th><th class="n">Saldo</th><th class="n">Volumes</th><th>Local</th></tr></thead><tbody id="eb"></tbody></table></div>
-</section>
+<main id="app" hidden>
+  <header>
+    <div class="brand">
+      <span class="lg"><img src="/logo.jpg" alt="Longping High-Tech" class="logo"></span>
+      <div>
+        <h1>WMS Estoque</h1>
+        <p>Entradas, baixas e ajustes por lote e endereço.</p>
+      </div>
+    </div>
+    <div class="who">
+      <span class="stat" id="st"></span>
+      <button id="pwbtn" type="button" class="out">Minha senha</button>
+      <button id="lo" type="button" class="out">Sair</button>
+    </div>
+  </header>
 
-<section id="his">
-<div class="bar"><input id="q2" type="search" placeholder="Buscar lote, híbrido, motivo…" aria-label="Buscar no histórico"></div>
-<div class="tw"><table><thead><tr><th>Data</th><th>Movimento</th><th>Lote</th><th>Híbrido</th><th>Peneira</th><th>Contrato</th><th class="n">Quantidade</th><th class="n">Vol.</th><th>Local</th><th>Motivo</th><th>Responsável</th></tr></thead><tbody id="hb"></tbody></table></div>
-</section>
+  <nav role="tablist">
+    <button role="tab" data-tab="mov" aria-selected="true">Movimentar</button>
+    <button role="tab" data-tab="est" aria-selected="false">Estoque</button>
+    <button role="tab" data-tab="his" aria-selected="false">Histórico</button>
+    <button role="tab" data-tab="cad" aria-selected="false">Cadastros</button>
+    <button role="tab" data-tab="usr" aria-selected="false" class="admonly">Usuários</button>
+    <button role="tab" data-tab="aud" aria-selected="false" class="admonly">Auditoria</button>
+  </nav>
 
-<section id="cad"><div class="cads" id="cads"></div></section>
-<section id="usr"><div class="card"><div class="grid"><div><label for="nu">Usuário</label><input id="nu" autocomplete="off"></div><div><label for="nn">Nome</label><input id="nn" autocomplete="off"></div><div><label for="nr">Perfil</label><select id="nr"><option value="operador">Operador</option><option value="admin">Administrador</option></select></div><div><label for="np">Senha (mín. 8)</label><input id="np" type="password" autocomplete="new-password"></div></div><button class="go" id="nb" type="button">Criar usuário</button><p class="msg" id="um" hidden></p></div>
-<div class="bar" style="margin-top:12px"><a class="go" href="/api/export.csv">Exportar movimentos (CSV)</a><a class="go" href="/api/backup">Baixar backup do banco</a></div>
-<div class="tw"><table style="min-width:600px"><thead><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody id="ub"></tbody></table></div></section>
+  <section id="mov" class="on">
+    <div id="warn"></div>
+    <form id="f" class="card" autocomplete="off">
+      <div class="pick" id="pick"></div>
+      <div class="grid">
+        <div id="matw" hidden><label for="mat">Material do ajuste</label><select name="mat" id="mat"></select></div>
+        <div><label for="lote">Lote</label><input name="lote" id="lote" list="lotes" required></div>
+        <div><label for="hib">Híbrido</label><select name="hib" id="hib"></select></div>
+        <div><label for="pen">Peneira</label><select name="pen" id="pen"></select></div>
+        <div><label for="con">Contrato</label><select name="con" id="con"></select></div>
+        <div><label for="emb">Embalagem</label><select name="emb" id="emb"><option>CONTAINER</option><option>BAG</option><option>PALETE</option><option>BBM</option></select></div>
+        <div><label for="qtd">Quantidade</label><div class="row"><input name="qtd" id="qtd" type="number" step="0.01" min="0.01" inputmode="decimal" required><select name="un" id="un" aria-label="Unidade"><option>KG</option><option>SC</option></select></div></div>
+        <div><label for="vol">Volumes</label><input name="vol" id="vol" type="number" step="1" min="1" inputmode="numeric" required></div>
+        <div><label for="setor">Setor</label><input name="setor" id="setor" required></div>
+        <div><label for="rua">Rua</label><input name="rua" id="rua" required></div>
+        <div><label for="mot">Motivo do movimento</label><select name="mot" id="mot"></select></div>
+      </div>
+      <datalist id="lotes"></datalist>
+      <button class="go" type="submit" id="go">Registrar movimento</button>
+      <p class="msg" id="msg" role="status" hidden></p>
+    </form>
+  </section>
+
+  <section id="est">
+    <div class="tot" id="tot"></div>
+    <div class="bar">
+      <input id="q1" type="search" placeholder="Buscar lote, híbrido, contrato, setor…" aria-label="Buscar no estoque">
+      <select id="m1" aria-label="Material"></select>
+    </div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>Material</th><th>Lote</th><th>Híbrido</th><th>Peneira</th><th>Contrato</th><th>Embalagem</th><th class="n">Saldo</th><th class="n">Volumes</th><th>Local</th><th>Ação</th></tr>
+        </thead>
+        <tbody id="eb"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="his">
+    <div class="bar">
+      <input id="q2" type="search" placeholder="Buscar em todo o histórico (lote, híbrido, motivo, setor, usuário…)" aria-label="Buscar no histórico">
+    </div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>Data</th><th>Movimento</th><th>Lote</th><th>Híbrido</th><th>Peneira</th><th>Contrato</th><th class="n">Quantidade</th><th class="n">Vol.</th><th>Local</th><th>Motivo</th><th>Responsável</th></tr>
+        </thead>
+        <tbody id="hb"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <span class="stat" id="hst"></span>
+      <button type="button" class="out" id="hmore" hidden>Carregar mais</button>
+    </div>
+  </section>
+
+  <section id="cad">
+    <p class="msg" id="cmsg" hidden></p>
+    <div class="cads" id="cads"></div>
+  </section>
+
+  <section id="usr">
+    <div class="card">
+      <div class="grid">
+        <div><label for="nu">Usuário</label><input id="nu" autocomplete="off"></div>
+        <div><label for="nn">Nome</label><input id="nn" autocomplete="off"></div>
+        <div><label for="nr">Perfil</label><select id="nr"><option value="operador">Operador</option><option value="admin">Administrador</option></select></div>
+        <div><label for="np">Senha temporária (mín. 8)</label><input id="np" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="go" id="nb" type="button">Criar usuário</button>
+      <p class="msg" id="um" hidden></p>
+    </div>
+    <div class="bar bar-mt">
+      <a class="go" href="/api/export.csv">Exportar movimentos (CSV)</a>
+      <a class="go" href="/api/backup">Baixar backup do banco</a>
+    </div>
+    <div class="tw">
+      <table class="tbl-sm">
+        <thead><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="ub"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="aud">
+    <div class="bar">
+      <input id="q3" type="search" placeholder="Buscar na auditoria (usuário, ação, detalhe…)" aria-label="Buscar na auditoria">
+      <button type="button" class="out" id="audref">Atualizar</button>
+    </div>
+    <div class="tw">
+      <table class="tbl-sm">
+        <thead><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Detalhes</th></tr></thead>
+        <tbody id="ab"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
-<script>
-const MAT=['CLASSIFICADO','CLEAN','LOTE FINAL','DESCARTE'];
-const lc=s=>s.toLowerCase();
-const TYPES=[...MAT.map(m=>({id:'E'+m,k:'e',label:'Entrada de '+lc(m),sign:1,mat:m})),
-...MAT.map(m=>({id:'B'+m,k:'b',label:'Baixa de '+lc(m),sign:-1,mat:m})),
-{id:'A+',k:'a',label:'Ajuste de inventário (+)',sign:1,mat:null},{id:'A-',k:'a',label:'Ajuste de inventário (−)',sign:-1,mat:null}];
-const KINDS=[['hibrido','Híbridos'],['contrato','Contratos'],['peneira','Peneiras'],['motivo','Motivos do movimento']];
-const LS='wms_estoque_v1';
-let cad={hibrido:[],contrato:[],peneira:[],motivo:[]},movs=[],SALDOS=[],me=null,cur='E'+MAT[0];
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>(+n).toLocaleString('pt-BR',{maximumFractionDigits:2});
-function say(t,cls){const m=$('#msg');m.hidden=!t;m.textContent=t;m.className='msg '+(cls||'')}
-function fail(e){say(e&&e.message?e.message:'Falha de conexão com o servidor.','err')}
 
-function saldos(){return SALDOS}
+<div id="pwmodal" class="modal" hidden>
+  <form id="pwf" class="card" autocomplete="off">
+    <h2 id="pwt">Alterar senha</h2>
+    <p class="stat" id="pwdsc" hidden></p>
+    <div id="pwcurw">
+      <label for="pwcur">Senha atual</label>
+      <input id="pwcur" type="password" autocomplete="current-password">
+    </div>
+    <label for="pwnew">Nova senha (8 a 128 caracteres)</label>
+    <input id="pwnew" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <label for="pwcnf">Confirmar nova senha</label>
+    <input id="pwcnf" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <p class="msg err" id="pwmsg" hidden></p>
+    <div class="actions">
+      <button type="button" class="out" id="pwcan">Cancelar</button>
+      <button type="submit" class="go" id="pwsub">Salvar senha</button>
+    </div>
+  </form>
+</div>
 
-function opts(sel,list,ph){const v=sel.value;sel.innerHTML=list.length?list.map(x=>`<option>${esc(x)}</option>`).join(''):`<option value="">${ph}</option>`;if(list.includes(v))sel.value=v}
-function fillForm(){opts($('#hib'),cad.hibrido,'Cadastre um híbrido');opts($('#pen'),cad.peneira,'Cadastre uma peneira');opts($('#con'),cad.contrato,'Cadastre um contrato');opts($('#mot'),cad.motivo,'Cadastre um motivo');
-opts($('#mat'),MAT,'');
-const miss=KINDS.filter(([k])=>!cad[k].length).map(([,n])=>n.toLowerCase());
-$('#warn').innerHTML=miss.length?`<div class="warn">Falta cadastrar: ${miss.join(', ')}. <a data-go="cad">Abrir Cadastros</a></div>`:'';
-const T=TYPES.find(t=>t.id===cur),m=T.mat||$('#mat').value;
-$('#lotes').innerHTML=saldos().filter(s=>s.qtd>0&&(!T.mat||s.mat===T.mat)).map(s=>`<option value="${esc(s.lote)}">`).join('')}
-function drawPick(){const row=(lbl,cls,ts)=>`<span>${lbl}</span>`+ts.map(t=>`<button type="button" class="${cls}${t.mat?'':' wide'}" data-t="${t.id}" aria-pressed="${t.id===cur}">${esc(t.mat?t.mat.charAt(0)+lc(t.mat.slice(1)):t.label.replace('Ajuste de inventário ',''))}</button>`).join('');
-$('#pick').innerHTML=row('Entrada','e',TYPES.slice(0,4))+row('Baixa','b',TYPES.slice(4,8))+row('Ajuste','a',TYPES.slice(8));
-$('#matw').hidden=!!TYPES.find(t=>t.id===cur).mat}
-
-function drawStock(){const q=$('#q1').value.trim().toLowerCase(),mt=$('#m1').value;
-const all=saldos().filter(s=>s.qtd>0);
-$('#tot').innerHTML=MAT.map(m=>{const r=all.filter(s=>s.mat===m);const u=x=>fmt(r.filter(s=>s.un===x).reduce((a,s)=>a+s.qtd,0));return `<div><small>${esc(m)}</small><b>${u('KG')} kg</b><small>${u('SC')} sc · ${r.length} lotes</small></div>`}).join('');
-const r=all.filter(s=>(!mt||s.mat===mt)&&(!q||[s.lote,s.hib,s.con,s.pen].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.mat.localeCompare(b.mat)||a.lote.localeCompare(b.lote));
-$('#eb').innerHTML=r.length?r.map(s=>`<tr><td>${esc(s.mat)}</td><td><b>${esc(s.lote)}</b></td><td>${esc(s.hib)}</td><td>${esc(s.pen)}</td><td>${esc(s.con)}</td><td>${esc(s.emb)}</td><td class="n"><b>${fmt(s.qtd)}</b> ${s.un}</td><td class="n">${fmt(Math.max(0,s.vol))}</td><td>${esc(s.setor)} / ${esc(s.rua)}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">Nenhum lote com saldo. Registre uma entrada na aba Movimentar.</td></tr>`}
-function drawHist(){const q=$('#q2').value.trim().toLowerCase();
-const r=[...movs].sort((a,b)=>b.ts-a.ts).filter(m=>!q||[m.lote,m.hib,m.con,m.mot,m.tipo,m.user].join(' ').toLowerCase().includes(q)).slice(0,300);
-$('#hb').innerHTML=r.length?r.map(m=>`<tr><td>${new Date(m.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td><span class="tg ${m.k}">${esc(m.tipo)}</span></td><td><b>${esc(m.lote)}</b></td><td>${esc(m.hib)}</td><td>${esc(m.pen)}</td><td>${esc(m.con)}</td><td class="n">${m.sign<0?'−':'+'}${fmt(m.qtd)} ${m.un}</td><td class="n">${fmt(m.vol)}</td><td>${esc(m.setor)} / ${esc(m.rua)}</td><td>${esc(m.mot)}</td><td>${esc(m.user)}</td></tr>`).join(''):`<tr><td colspan="11" class="empty">Nenhum movimento registrado.</td></tr>`}
-function drawCad(){$('#cads').innerHTML=KINDS.map(([k,n])=>`<div class="card"><label for="n_${k}">${n}</label><div class="row add"><input id="n_${k}" data-k="${k}" placeholder="Novo item"><button type="button" data-add="${k}">Cadastrar</button></div><div class="chips">${cad[k].length?cad[k].map((x,i)=>`<span class="chip">${esc(x)}<button type="button" data-del="${k}" data-i="${i}" aria-label="Remover ${esc(x)}">×</button></span>`).join(''):'<span class="stat">Nenhum item cadastrado.</span>'}</div></div>`).join('')}
-function drawAll(){fillForm();drawPick();drawStock();drawHist();const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.k))drawCad()}
-
-function addCad(k){const i=$('#n_'+k),v=i.value.trim().toUpperCase();if(!v)return;api('/api/cad',{kind:k,item:v}).then(load).then(()=>{drawCad();const n=$('#n_'+k);n&&n.focus()}).catch(fail)}
-function delCad(k,i){api('/api/cad/del',{kind:k,item:cad[k][i]}).then(load).catch(fail)}
-
-$('#f').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const T=TYPES.find(t=>t.id===cur);
-if(['hib','pen','con','mot'].some(k=>!f[k]))return say('Cadastre e selecione híbrido, peneira, contrato e motivo.','err');
-const q=parseFloat(f.qtd),vol=parseInt(f.vol,10);if(!(q>0)||!(vol>=1))return say('Quantidade e volumes devem ser maiores que zero.','err');
-const b=$('#go');b.disabled=true;
-api('/api/mov',{tid:cur,mat:T.mat||f.mat,lote:f.lote,hib:f.hib,pen:f.pen,con:f.con,emb:f.emb,qtd:q,un:f.un,vol,setor:f.setor,rua:f.rua,mot:f.mot}).then(r=>{say(`Registrado: ${T.label}, lote ${r.lote}, ${fmt(q)} ${f.un}.`,'ok');['lote','qtd','vol'].forEach(i=>$('#'+i).value='');$('#lote').focus();return load()}).catch(fail).finally(()=>{b.disabled=false})});
-
-$('#lote').addEventListener('change',()=>{const T=TYPES.find(t=>t.id===cur);if(T.sign>0&&T.mat)return;
-const l=$('#lote').value.trim().toUpperCase(),mat=T.mat||$('#mat').value,un=$('#un').value;
-const s=saldos().find(x=>x.lote===l&&x.mat===mat&&x.un===un&&x.qtd>0)||saldos().find(x=>x.lote===l&&x.mat===mat&&x.qtd>0);if(!s)return;
-[['hib','hib'],['pen','pen'],['con','con'],['emb','emb'],['setor','setor'],['rua','rua'],['un','un']].forEach(([i,k])=>{const el=$('#'+i);if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===s[k]))return;el.value=s[k]})});
-$('#mat').addEventListener('change',fillForm);
-document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-go],[data-add],[data-del]');if(!t)return;const d=t.dataset;
-if(d.t){cur=d.t;say('');drawPick();fillForm()}
-else if(d.tab||d.go){const n=d.tab||d.go;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===n));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n))}
-else if(d.add)addCad(d.add);
-else if(d.del)delCad(d.del,+d.i)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.k){e.preventDefault();addCad(e.target.dataset.k)}});
-['q1','q2'].forEach(i=>$('#'+i).addEventListener('input',()=>{drawStock();drawHist()}));$('#m1').addEventListener('change',drawStock);
-$('#m1').innerHTML='<option value="">Todos os materiais</option>'+MAT.map(m=>`<option>${m}</option>`).join('');
-
-const api=(u,o)=>fetch(u,{method:o?'POST':'GET',headers:o?{'Content-Type':'application/json'}:{},body:o?JSON.stringify(o):undefined,credentials:'same-origin'}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401&&u!=='/api/login')showLogin();if(!r.ok)throw Object.assign(new Error(j.error||'Erro no servidor.'),{status:r.status});return j});
-let timer=null;
-function showLogin(){me=null;document.body.classList.remove('adm');$('#app').hidden=true;$('#login').hidden=false;clearInterval(timer)}
-function enter(u){me=u;document.body.classList.toggle('adm',u.role==='admin');$('#login').hidden=true;$('#app').hidden=false;$('#st').textContent=`${u.name} (${u.role})`;clearInterval(timer);timer=setInterval(()=>load().catch(()=>{}),8000);return load()}
-function load(){return api('/api/state').then(s=>{cad=Object.assign({hibrido:[],contrato:[],peneira:[],motivo:[]},s.cad);movs=s.movs;SALDOS=s.saldos;drawAll();if(me&&me.role==='admin')loadUsers()})}
-function loadUsers(){return api('/api/users').then(r=>{$('#ub').innerHTML=r.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td>${u.role}</td><td>${u.active?'Ativo':'Inativo'}</td><td><button type="button" class="chip" data-pw="${u.id}">Nova senha</button> <button type="button" class="chip" data-act="${u.id}" data-v="${u.active?0:1}">${u.active?'Desativar':'Reativar'}</button></td></tr>`).join('')}).catch(()=>{})}
-function um(t,err){const m=$('#um');m.hidden=!t;m.textContent=t;m.className='msg '+(err?'err':'ok')}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pw],[data-act]');if(!t)return;
-if(t.dataset.pw){const p=prompt('Nova senha (mínimo 8 caracteres):');if(p)api('/api/users/update',{id:+t.dataset.pw,password:p}).then(()=>um('Senha alterada.')).catch(x=>um(x.message,1))}
-else api('/api/users/update',{id:+t.dataset.act,active:+t.dataset.v}).then(loadUsers).catch(x=>um(x.message,1))});
-$('#nb').addEventListener('click',()=>{api('/api/users',{username:$('#nu').value,name:$('#nn').value,role:$('#nr').value,password:$('#np').value}).then(()=>{['nu','nn','np'].forEach(i=>$('#'+i).value='');um('Usuário criado.');return loadUsers()}).catch(x=>um(x.message,1))});
-$('#lf').addEventListener('submit',e=>{e.preventDefault();api('/api/login',{username:$('#lu').value,password:$('#lp').value}).then(r=>{$('#lp').value='';$('#lm').hidden=true;return enter(r.user)}).catch(x=>{$('#lm').hidden=false;$('#lm').textContent=x.message})});
-$('#lo').addEventListener('click',()=>{api('/api/logout',{}).catch(()=>{}).finally(showLogin)});
-api('/api/me').then(r=>enter(r.user)).catch(showLogin);
-</script>
+<script src="/app.js"></script>
 </body>
 </html>

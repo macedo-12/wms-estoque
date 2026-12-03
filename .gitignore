@@ -1,0 +1,10 @@
+# Dados e segredos locais do WMS: nunca versionar
+wms/wms.db
+wms/wms.db-*
+wms/*.db
+wms/backups/
+wms/logs/
+wms/senha-inicial-admin.txt
+wms/python-path.txt
+wms/backup-destino.txt
+__pycache__/
