@@ -1,0 +1,10 @@
+# Finais de linha fixos, independente do sistema de quem clona:
+# o install.sh precisa de LF (Linux/Azure) e os .bat/.ps1 de CRLF (Windows).
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+Caddyfile* text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.jpg binary
+*.db binary

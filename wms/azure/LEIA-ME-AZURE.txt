@@ -2,44 +2,73 @@ WMS ESTOQUE NO AZURE (VM PRIVADA, ACESSO SO PELA VPN) - GUIA PARA A TI
 =====================================================================
 O sistema usa apenas Python 3 e SQLite (um arquivo). Nao ha banco externo nem pacotes extras.
 
+0) ONDE HOSPEDAR - IMPORTANTE
+   - Use uma MAQUINA VIRTUAL (VM) com disco gerenciado, como descrito abaixo.
+   - NAO use Azure App Service, Container Apps nem AKS com Azure Files: o banco SQLite num
+     compartilhamento de rede (SMB) pode CORROMPER e perder dados, e essas plataformas podem rodar
+     mais de uma copia do app ao mesmo tempo. SQLite = 1 VM, 1 processo, disco local.
+
 1) CRIAR A VM
    - Ubuntu Server 22.04 ou 24.04 LTS, tamanho pequeno (ex.: B1ms/B2s).
    - SEM IP publico, na VNet ja ligada a VPN da empresa. Reservar o IP privado (estatico).
    - NSG: permitir entrada TCP 443 (e 22 para administracao) SOMENTE dos enderecos da empresa/VPN.
+     Nunca liberar 8080 nem 22 para "Any"/Internet. Preferir Azure Bastion para o SSH.
 
 2) COPIAR O PROJETO PARA A VM (scp, Azure Bastion ou ferramenta da TI) e extrair:
        sudo apt-get install -y unzip && unzip wms-rede-privada.zip -d /tmp
+   Os arquivos .sh precisam estar com final de linha Unix (LF). Se aparecer "$'\r': command not found":
+       sudo apt-get install -y dos2unix && dos2unix /tmp/wms/azure/install.sh
+   O wms.db do seu PC NAO e enviado: no Azure o banco comeca vazio (ver item 8 para migrar dados).
 
-3) INSTALAR (cria servico, inicia no boot e agenda backup diario)
+3) INSTALAR (cria servico, inicia no boot, acerta o fuso e agenda backup diario)
    Com HTTPS (recomendado) e nome interno no DNS:
        cd /tmp/wms && sudo bash azure/install.sh https wms.suaempresa.com
-   Sem HTTPS (so dentro da VPN, porta 8080):
+   Sem HTTPS (so dentro da VPN, porta 8080; senhas trafegam sem criptografia dentro da VNet):
        cd /tmp/wms && sudo bash azure/install.sh http
-   Ao final aparece o usuario "admin" e a senha inicial. ANOTAR e trocar na aba Usuarios.
-   (Rever depois: sudo journalctl -u wms | grep -A1 "Usuario inicial")
+   Opcoes: WMS_TZ (padrao America/Sao_Paulo) e WMS_BACKUP_COPY (2o destino do backup, item 5).
+   Ao final aparece o usuario "admin" e a senha inicial. Entrar e trocar (o sistema obriga).
+   (Rever depois: sudo cat /var/lib/wms/senha-inicial-admin.txt  - o arquivo some apos a troca)
 
 4) DNS E CERTIFICADO
    - Criar o registro DNS interno wms.suaempresa.com apontando para o IP privado da VM.
    - Padrao: "tls internal" do Caddy (navegadores avisam ate a CA raiz do Caddy ser distribuida).
      Preferivel certificado da CA da empresa: editar /etc/caddy/Caddyfile (ver azure/Caddyfile.example)
-     e rodar: sudo systemctl restart caddy
+     e rodar: sudo systemctl restart caddy. Reinstalar/atualizar NAO sobrescreve esse Caddyfile.
 
-5) BACKUP (obrigatorio)
-   - Dados em /var/lib/wms/wms.db. Copia consistente diaria as 18:15 em /var/lib/wms/backups (30 mais recentes).
-   - Ativar tambem Azure Backup (ou snapshot de disco) da VM, para a copia sair da propria maquina.
+5) BACKUP (obrigatorio - a copia precisa sair da VM)
+   - Dados em /var/lib/wms/wms.db. Copia verificada diaria as 18:15 (horario de Brasilia) em
+     /var/lib/wms/backups (30 mais recentes). Resultado em /var/lib/wms/backups/backup.log.
+   - Ativar o Azure Backup da VM (Recovery Services vault, politica diaria). E o minimo.
+   - Opcional, alem disso: montar um compartilhamento Azure Files (ex.: /mnt/wmsbackup, com
+     uid/gid do usuario wms nas opcoes de montagem) e instalar com
+         sudo WMS_BACKUP_COPY=/mnt/wmsbackup bash azure/install.sh https wms.suaempresa.com
+     Assim cada backup diario tambem e copiado para la. (So o BACKUP vai para o Azure Files;
+     o banco em uso fica sempre no disco da VM.)
+   - Testar a restauracao uma vez: copiar um backup, abrir com sqlite3 e conferir os dados.
 
 6) OPERACAO
    - Status: sudo systemctl status wms     Logs: sudo journalctl -u wms -f     Reiniciar: sudo systemctl restart wms
-   - Atualizar versao: extrair o novo zip e repetir o passo 3 (o banco wms.db NAO e apagado).
-   - Auditoria de logins e acoes: tabela "audit" do banco.
+   - Backup na hora: sudo -u wms WMS_DB=/var/lib/wms/wms.db WMS_BACKUP_DIR=/var/lib/wms/backups python3 /opt/wms/backup.py
+   - Atualizar versao: extrair o novo zip e repetir o passo 3. O banco NAO e apagado e o servico
+     e reiniciado automaticamente com a versao nova.
+   - Auditoria de logins e acoes: aba Auditoria (admin) ou tabela "audit" do banco.
 
 7) SHAREPOINT
    - "Link rapido" ou "Botao" com https://wms.suaempresa.com, abrindo em NOVA GUIA.
    - Nao usar a web part "Incorporar": o sistema bloqueia exibicao dentro de outra pagina (seguranca).
    - Escrever na pagina: "Requer conexao VPN".
 
+8) MIGRAR DADOS DE UM SERVIDOR WINDOWS JA EM USO (opcional)
+   - No Windows, gerar um backup (fazer-backup.bat ou "Baixar backup do banco" como admin).
+   - Na VM:  sudo systemctl stop wms
+             sudo cp wms-AAAAMMDD-HHMMSS.db /var/lib/wms/wms.db && sudo chown wms:wms /var/lib/wms/wms.db
+             sudo rm -f /var/lib/wms/wms.db-wal /var/lib/wms/wms.db-shm
+             sudo systemctl start wms
+     Usuarios e senhas vem junto com o banco.
+
 OBSERVACOES
    - SQLite = uma unica VM (nao escalar para varias instancias). Nao expor a VM a internet.
-   - Manter o Ubuntu atualizado (sudo apt-get update && sudo apt-get upgrade).
+   - Manter o Ubuntu atualizado (sudo apt-get update && sudo apt-get upgrade); as atualizacoes de
+     seguranca automaticas (unattended-upgrades) ja vem ativas no Ubuntu.
    - NAO testado no Azure pelo autor: na 1a instalacao abrir o link, entrar como admin, registrar um
-     movimento de teste e baixar o CSV.
+     movimento de teste, baixar o CSV (conferir o horario) e conferir o backup.log no dia seguinte.

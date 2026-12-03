@@ -3,29 +3,48 @@ WMS ESTOQUE – REDE PRIVADA (Longping High-Tech)
 REQUISITO: Python 3.9 ou superior no computador que será o servidor (nada mais para instalar).
 
 COMO INICIAR
-  Windows:  python server.py        Linux/Mac: python3 server.py
-  Na 1ª execução aparece o usuário "admin" e uma senha gerada. Anote e troque na aba Usuários.
+  Windows:  iniciar-wms.bat (2 cliques)      Linux/Mac: python3 server.py
+  Na 1ª execução é criado o usuário "admin" com uma senha gerada. Ela aparece na janela e fica
+  no arquivo senha-inicial-admin.txt (apagado sozinho quando o admin troca a senha no 1º acesso).
   (Opcional: defina a senha inicial antes com a variável WMS_ADMIN_PASSWORD.)
 
 ACESSO PELOS OUTROS COMPUTADORES
   Abra no navegador:  http://IP-DO-SERVIDOR:8080   (ex.: http://192.168.0.10:8080)
-  Libere a porta 8080 no firewall do servidor. Porta/endereço: WMS_PORT e WMS_HOST.
+  O instalar-inicio-automatico.bat já libera a porta 8080 no firewall (redes Privada/Domínio).
+  Se a rede do Windows estiver como "Pública", mude para "Privada". Porta/endereço: WMS_PORT e WMS_HOST.
 
 PERFIS
   Administrador: cadastra híbrido/contrato/peneira/motivo, cria usuários, exporta CSV e baixa backup.
   Operador: registra movimentos, consulta estoque e histórico.
 
 ONDE FICAM OS DADOS
-  No arquivo wms.db (SQLite), na pasta do servidor. Faça cópia dele todo dia (ou use "Baixar backup do banco").
+  No arquivo wms.db (SQLite), na pasta do servidor.
+  NÃO copie o wms.db à mão com o servidor ligado: parte dos dados recentes fica no arquivo wms.db-wal
+  e a cópia pode sair incompleta. Use fazer-backup.bat ou "Baixar backup do banco".
   Movimentos e auditoria não podem ser alterados nem apagados pelo sistema (erro se corrige com ajuste de inventário).
 
+BACKUP
+  fazer-backup.bat cria uma cópia verificada em backups\ (guarda as 30 mais recentes) e registra em backups\backup.log.
+  IMPORTANTE: crie o arquivo backup-destino.txt com UMA linha contendo uma pasta em OUTRO disco, por exemplo:
+      E:\Backups-WMS          (HD externo / pendrive)
+      C:\Users\fulano\OneDrive\Backups-WMS   (vai para a nuvem)
+  Assim cada backup também é copiado para lá. Sem isso, se o disco do servidor falhar, perde-se tudo.
+
 SEGURANÇA
-  Senhas com hash (scrypt), sessão de 12 h, bloqueio de 5 min após 5 senhas erradas, registro de login/ações.
-  O tráfego é HTTP simples: use apenas na rede interna. Para criptografar, coloque um proxy HTTPS (nginx/Caddy) na frente.
-  Quem tem acesso ao arquivo wms.db no servidor pode alterá-lo: restrinja o acesso ao computador servidor.
+  Senhas com hash (scrypt), sessão de 12 h, registro de login/ações.
+  Bloqueio de 5 min após 5 senhas erradas do mesmo IP no mesmo usuário. Os bloqueios gerais (10 erros
+  no usuário ou 20 no IP) não atingem um computador que já entrou naquele usuário nos últimos 30 dias,
+  para que ninguém consiga manter o admin ou a rede inteira bloqueados de propósito.
+  O tráfego é HTTP simples (senhas e sessões passam sem criptografia): use apenas em rede interna
+  cabeada/confiável, nunca em Wi-Fi de visitantes. Para criptografar, use a VM Linux com Caddy (pasta azure).
+  Quem tem acesso ao arquivo wms.db no servidor pode alterá-lo (inclusive remover as travas de
+  imutabilidade): restrinja quem entra no computador servidor e guarde backups fora dele.
 
 ATALHOS (Windows)
-  iniciar-wms.bat                     inicia o servidor com 2 cliques (mostra o endereco para os outros PCs)
-  instalar-inicio-automatico.bat      inicia o WMS ao entrar no Windows e faz backup diario as 18:00
-  fazer-backup.bat                    backup na hora (pasta backups, guarda os 30 mais recentes)
-  remover-inicio-automatico.bat       desfaz a configuracao automatica
+  iniciar-wms.bat                     inicia o servidor numa janela (mostra o endereço para os outros PCs)
+  instalar-inicio-automatico.bat      (como administrador) o WMS sobe sozinho quando o Windows liga,
+                                      em segundo plano, SEM precisar de login; backup diário às 18:00
+                                      (ou ao ligar, se o PC estava desligado); libera o firewall.
+                                      Log do servidor: logs\wms.log
+  fazer-backup.bat                    backup na hora
+  remover-inicio-automatico.bat       (como administrador) para o servidor em segundo plano e desfaz tudo
